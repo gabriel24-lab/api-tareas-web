@@ -1,0 +1,71 @@
+<div class="flex min-h-screen items-center justify-center px-4">
+  <div class="w-full max-w-sm">
+    <h1 class="mb-1 text-center text-3xl font-bold text-slate-900">Crear cuenta</h1>
+    <p class="mb-6 text-center text-slate-500">Empieza a organizar tus tareas</p>
+
+    <form class="tarjeta space-y-4" [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+      @if (error(); as mensaje) {
+        <p class="alerta-error" role="alert">{{ mensaje }}</p>
+      }
+
+      <div>
+        <label class="etiqueta" for="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          class="campo"
+          formControlName="email"
+          autocomplete="email"
+          [class.campo-invalido]="
+            formulario.controls.email.touched && formulario.controls.email.invalid
+          "
+        />
+        @if (formulario.controls.email.touched && formulario.controls.email.invalid) {
+          <p class="error-campo">Escribe un email válido.</p>
+        }
+      </div>
+
+      <div>
+        <label class="etiqueta" for="password">Contraseña</label>
+        <input
+          id="password"
+          type="password"
+          class="campo"
+          formControlName="password"
+          autocomplete="new-password"
+          [class.campo-invalido]="
+            formulario.controls.password.touched && formulario.controls.password.invalid
+          "
+        />
+        @if (formulario.controls.password.touched && formulario.controls.password.invalid) {
+          <p class="error-campo">Debe tener entre 8 y 128 caracteres.</p>
+        }
+      </div>
+
+      <div>
+        <label class="etiqueta" for="confirmar">Repite la contraseña</label>
+        <input
+          id="confirmar"
+          type="password"
+          class="campo"
+          formControlName="confirmar"
+          autocomplete="new-password"
+          [class.campo-invalido]="
+            formulario.controls.confirmar.touched && formulario.hasError('passwordsDistintas')
+          "
+        />
+        @if (formulario.controls.confirmar.touched && formulario.hasError('passwordsDistintas')) {
+          <p class="error-campo">Las contraseñas no coinciden.</p>
+        }
+      </div>
+
+      <button type="submit" class="boton-primario w-full" [disabled]="enviando()">
+        {{ enviando() ? 'Creando cuenta…' : 'Crear cuenta' }}
+      </button>
+    </form>
+
+    <p class="mt-6 text-center text-sm text-slate-600">
+      ¿Ya tienes cuenta? <a routerLink="/login" class="enlace">Inicia sesión</a>
+    </p>
+  </div>
+</div>

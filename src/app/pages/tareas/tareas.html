@@ -1,0 +1,108 @@
+<div class="mx-auto max-w-2xl px-4 py-8">
+  <!-- Cabecera -->
+  <header class="mb-6 flex items-center justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-bold text-slate-900">Mis tareas</h1>
+      @if (sesion.usuario(); as usuario) {
+        <p class="text-sm text-slate-500">{{ usuario.email }}</p>
+      }
+    </div>
+    <button type="button" class="boton-secundario" (click)="sesion.cerrarSesion()">
+      Cerrar sesión
+    </button>
+  </header>
+
+  <!-- Nueva tarea -->
+  <section class="tarjeta mb-6" aria-labelledby="titulo-nueva">
+    <h2 id="titulo-nueva" class="mb-3 font-semibold text-slate-900">Nueva tarea</h2>
+    <app-tarea-formulario [ocupado]="creando()" (guardar)="crear($event)" />
+  </section>
+
+  <!-- Mensajes -->
+  @if (error(); as mensaje) {
+    <p class="alerta-error mb-4" role="alert">{{ mensaje }}</p>
+  }
+  @if (aviso(); as mensaje) {
+    <p class="alerta-exito mb-4" role="status">{{ mensaje }}</p>
+  }
+
+  <!-- Búsqueda y filtros -->
+  <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+    <label class="sr-only" for="buscar">Buscar</label>
+    <input
+      id="buscar"
+      type="search"
+      class="campo sm:flex-1"
+      placeholder="Buscar en título o descripción…"
+      [formControl]="buscar"
+    />
+
+    <div
+      class="flex rounded-lg bg-white p-1 ring-1 ring-slate-200"
+      role="group"
+      aria-label="Filtrar por estado"
+    >
+      @for (opcion of opcionesEstado; track opcion.valor) {
+        <button
+          type="button"
+          class="cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium transition"
+          [class.bg-indigo-600]="estado() === opcion.valor"
+          [class.text-white]="estado() === opcion.valor"
+          [class.text-slate-600]="estado() !== opcion.valor"
+          [attr.aria-pressed]="estado() === opcion.valor"
+          (click)="cambiarFiltro(opcion.valor)"
+        >
+          {{ opcion.texto }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Lista -->
+  @if (cargando()) {
+    <p class="py-12 text-center text-slate-400">Cargando tareas…</p>
+  } @else {
+    <ul class="space-y-3">
+      @for (tarea of tareas(); track tarea.id) {
+        <app-tarea-item
+          [tarea]="tarea"
+          [ocupado]="ocupadaId() === tarea.id"
+          (cambiarEstado)="cambiarEstado(tarea, $event)"
+          (actualizar)="actualizar(tarea, $event)"
+          (eliminar)="eliminar(tarea)"
+        />
+      } @empty {
+        <li class="py-12 text-center text-slate-400">
+          @if (buscar.value || estado() !== 'todas') {
+            No hay tareas que coincidan con el filtro.
+          } @else {
+            Todavía no tienes tareas. ¡Crea la primera!
+          }
+        </li>
+      }
+    </ul>
+  }
+
+  <!-- Paginación -->
+  @if (pagina() > 0 || hayPaginaSiguiente()) {
+    <nav class="mt-6 flex items-center justify-between" aria-label="Paginación">
+      <button
+        type="button"
+        class="boton-secundario"
+        [disabled]="pagina() === 0 || cargando()"
+        (click)="irAPagina(pagina() - 1)"
+      >
+        ← Anterior
+      </button>
+      <span class="text-sm text-slate-500">Página {{ pagina() + 1 }}</span>
+      <button
+        type="button"
+        class="boton-secundario"
+        [disabled]="!hayPaginaSiguiente() || cargando()"
+        (click)="irAPagina(pagina() + 1)"
+      >
+        Siguiente →
+      </button>
+    </nav>
+  }
+</div>

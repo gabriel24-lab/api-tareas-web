@@ -1,0 +1,37 @@
+# Integración continua: se ejecuta en cada push y en cada Pull Request.
+# Si algún paso falla, GitHub marca el PR en rojo y no deja fusionarlo.
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+jobs:
+  calidad:
+    name: Lint, formato, pruebas y build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v5
+
+      - name: Instalar Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias (exactas, según package-lock.json)
+        run: npm ci
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Formato (Prettier)
+        run: npm run format:check
+
+      - name: Pruebas (Vitest)
+        run: npm run test:ci
+
+      - name: Build de producción
+        run: npm run build

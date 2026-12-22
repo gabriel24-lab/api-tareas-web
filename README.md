@@ -1,59 +1,71 @@
-# ApiTareasWeb
+# API de Tareas · Web
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.2.
+Aplicación web en **Angular** que consume la [API de tareas](https://github.com/gabriel24-lab/api-tareas):
+registro, inicio de sesión y gestión de tareas (crear, editar, completar, eliminar, buscar y paginar).
 
-## Development server
+**Tecnologías:** Angular 22 (componentes standalone, signals, sin zone.js) · TypeScript · Tailwind CSS 4 ·
+Vitest · ESLint · Prettier.
 
-To start a local development server, run:
+## Requisitos
 
-```bash
-ng serve
+- Node.js 24 o superior y npm.
+- La API arrancada en `http://localhost:8000` (ver su README). La API ya permite peticiones
+  desde `http://localhost:4200` (CORS).
+
+## Puesta en marcha
+
+```powershell
+npm install
+npm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Abre <http://localhost:4200>. Crea una cuenta y empieza a añadir tareas.
 
-## Code scaffolding
+## Comandos
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+| Comando                | Qué hace                                             |
+| ---------------------- | ---------------------------------------------------- |
+| `npm start`            | Servidor de desarrollo con recarga automática        |
+| `npm test`             | Pruebas en modo vigilancia (se repiten al guardar)   |
+| `npm run test:ci`      | Pruebas una sola vez (lo que usa la CI)              |
+| `npm run lint`         | Revisa el código con ESLint                          |
+| `npm run format`       | Formatea todo el código con Prettier                 |
+| `npm run format:check` | Comprueba el formato sin cambiar nada                |
+| `npm run build`        | Build de producción en `dist/api-tareas-web/browser` |
 
-```bash
-ng generate component component-name
+## Estructura
+
+```
+src/
+├── environments/            URL de la API (desarrollo y producción)
+├── styles.css               Tailwind + clases reutilizables (boton-primario, campo, tarjeta…)
+└── app/
+    ├── app.ts               Componente raíz: solo contiene el <router-outlet>
+    ├── app.config.ts        Router, HttpClient con el interceptor, idioma español
+    ├── app.routes.ts        Rutas /login, /registro y /tareas con sus guards
+    ├── core/                Lógica sin pantalla
+    │   ├── modelos.ts           Tipos que devuelve y espera la API
+    │   ├── sesion.ts            Registro, login, logout y token (en localStorage)
+    │   ├── auth-interceptor.ts  Añade "Authorization: Bearer …" y detecta tokens caducados
+    │   ├── guards.ts            Protege /tareas y redirige si ya hay sesión
+    │   ├── tareas-api.ts        Llamadas HTTP a /tareas
+    │   └── errores.ts           Convierte errores HTTP en mensajes legibles
+    ├── components/          Piezas reutilizables
+    │   ├── tarea-formulario/    Formulario de título y descripción (crear y editar)
+    │   └── tarea-item/          Una tarea de la lista con sus botones
+    └── pages/               Una carpeta por pantalla
+        ├── login/
+        ├── registro/
+        └── tareas/
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Los archivos `*.spec.ts` son las pruebas, junto al código que prueban.
 
-```bash
-ng generate --help
-```
+## Flujo de trabajo con Git
 
-## Building
+Igual que en la API:
 
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- `main` → producción. `develop` → calidad.
+- Cada cambio va en una rama `feature/...` que sale de `develop` y vuelve a ella con un Pull Request.
+- La CI (`.github/workflows/ci.yml`) debe pasar antes de fusionar.
+- Para publicar una versión: PR de `develop` a `main` y una etiqueta `vX.Y.Z`.

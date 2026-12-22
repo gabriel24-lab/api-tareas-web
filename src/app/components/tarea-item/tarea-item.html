@@ -1,0 +1,73 @@
+<div class="tarjeta p-4" [class.opacity-60]="ocupado()">
+  @if (editando()) {
+    <app-tarea-formulario
+      [tarea]="tarea()"
+      textoBoton="Guardar"
+      [cancelable]="true"
+      [ocupado]="ocupado()"
+      (guardar)="guardarCambios($event)"
+      (cancelar)="editando.set(false)"
+    />
+  } @else {
+    <div class="flex items-start gap-3">
+      <input
+        type="checkbox"
+        class="mt-1 size-5 cursor-pointer accent-indigo-600"
+        [checked]="tarea().completada"
+        [disabled]="ocupado()"
+        [attr.aria-label]="tarea().completada ? 'Marcar como pendiente' : 'Marcar como completada'"
+        (change)="cambiarEstado.emit(!tarea().completada)"
+      />
+
+      <div class="min-w-0 flex-1">
+        <p
+          class="font-medium break-words"
+          [class.text-slate-400]="tarea().completada"
+          [class.line-through]="tarea().completada"
+        >
+          {{ tarea().titulo }}
+        </p>
+        @if (tarea().descripcion) {
+          <p class="mt-1 text-sm break-words whitespace-pre-line text-slate-500">
+            {{ tarea().descripcion }}
+          </p>
+        }
+        <p class="mt-2 text-xs text-slate-400">
+          Creada el {{ tarea().fecha_creacion | date: 'd MMM y, HH:mm' }}
+        </p>
+      </div>
+
+      <div class="flex shrink-0 gap-1">
+        @if (confirmandoBorrado()) {
+          <button type="button" class="boton-peligro px-3 py-1" (click)="eliminar.emit()">
+            Eliminar
+          </button>
+          <button
+            type="button"
+            class="boton-secundario px-3 py-1"
+            (click)="confirmandoBorrado.set(false)"
+          >
+            No
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="boton-secundario px-3 py-1"
+            [disabled]="ocupado()"
+            (click)="editando.set(true)"
+          >
+            Editar
+          </button>
+          <button
+            type="button"
+            class="boton-secundario px-3 py-1 text-rose-600"
+            [disabled]="ocupado()"
+            (click)="confirmandoBorrado.set(true)"
+          >
+            Borrar
+          </button>
+        }
+      </div>
+    </div>
+  }
+</div>

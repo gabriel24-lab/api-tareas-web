@@ -1,0 +1,38 @@
+<form class="space-y-3" [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+  <div>
+    <label class="sr-only" [for]="'titulo-' + (tarea()?.id ?? 'nueva')">Título</label>
+    <input
+      [id]="'titulo-' + (tarea()?.id ?? 'nueva')"
+      type="text"
+      class="campo"
+      placeholder="¿Qué tienes que hacer?"
+      formControlName="titulo"
+      maxlength="100"
+      [class.campo-invalido]="
+        formulario.controls.titulo.touched && formulario.controls.titulo.invalid
+      "
+    />
+    @if (formulario.controls.titulo.touched && formulario.controls.titulo.invalid) {
+      <p class="error-campo">El título es obligatorio (máximo 100 caracteres).</p>
+    }
+  </div>
+
+  <div>
+    <label class="sr-only" [for]="'descripcion-' + (tarea()?.id ?? 'nueva')">Descripción</label>
+    <textarea
+      [id]="'descripcion-' + (tarea()?.id ?? 'nueva')"
+      class="campo resize-y"
+      rows="2"
+      placeholder="Descripción (opcional)"
+      formControlName="descripcion"
+      maxlength="500"
+    ></textarea>
+  </div>
+
+  <div class="flex justify-end gap-2">
+    @if (cancelable()) {
+      <button type="button" class="boton-secundario" (click)="cancelar.emit()">Cancelar</button>
+    }
+    <button type="submit" class="boton-primario" [disabled]="ocupado()">{{ textoBoton() }}</button>
+  </div>
+</form>
