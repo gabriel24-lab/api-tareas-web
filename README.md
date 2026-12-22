@@ -51,8 +51,12 @@ src/
     │   ├── tareas-api.ts        Llamadas HTTP a /tareas
     │   └── errores.ts           Convierte errores HTTP en mensajes legibles
     ├── components/          Piezas reutilizables
-    │   ├── tarea-formulario/    Formulario de título y descripción (crear y editar)
-    │   └── tarea-item/          Una tarea de la lista con sus botones
+    │   ├── marco-acceso/        Estructura del login y el registro (dos columnas en escritorio)
+    │   ├── tarea-formulario/    Barra rápida para crear y formulario para editar
+    │   ├── tarea-item/          Una tarea de la lista con su casilla y sus botones
+    │   ├── resaltado/           Resalta en amarillo el texto buscado
+    │   ├── icono/               Iconos SVG en línea (sin descargas)
+    │   └── logo/                Logotipo de la app
     └── pages/               Una carpeta por pantalla
         ├── login/
         ├── registro/
@@ -60,6 +64,17 @@ src/
 ```
 
 Los archivos `*.spec.ts` son las pruebas, junto al código que prueban.
+
+## Diseño
+
+- **Colores y tipografía** en `src/styles.css` (bloque `@theme`): papel, tinta, bolígrafo azul y
+  subrayador amarillo. Se usan como utilidades de Tailwind: `bg-papel`, `text-tinta`, `bg-boli`…
+- **Títulos** con Bricolage Grotesque (un solo archivo variable de ~40 KB que no bloquea la carga);
+  el resto del texto usa la fuente del sistema, que no se descarga.
+- **Responsive:** pensado primero para el móvil (campos de 16 px para que el iPhone no haga zoom,
+  botones de al menos 44 px). En escritorio, los botones de cada tarea aparecen al pasar el ratón.
+- **Accesibilidad:** foco visible con teclado, etiquetas en todos los botones de icono, avisos
+  leídos por lectores de pantalla y animaciones desactivadas si el sistema pide reducir movimiento.
 
 ## Flujo de trabajo con Git
 

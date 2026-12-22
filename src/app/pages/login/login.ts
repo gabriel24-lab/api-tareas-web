@@ -1,13 +1,15 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
+import { MarcoAcceso } from '../../components/marco-acceso/marco-acceso';
 import { mensajeDeError } from '../../core/errores';
 import { Sesion } from '../../core/sesion';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, MarcoAcceso],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './login.html',
 })
 export class Login {
@@ -19,6 +21,8 @@ export class Login {
 
   readonly enviando = signal(false);
   readonly error = signal<string | null>(null);
+  /** Muestra la contraseña en claro: evita errores al escribir en el móvil. */
+  readonly verPassword = signal(false);
 
   readonly formulario = inject(FormBuilder).nonNullable.group({
     email: ['', [Validators.required, Validators.email]],

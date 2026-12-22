@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -9,6 +9,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { switchMap } from 'rxjs';
 
+import { MarcoAcceso } from '../../components/marco-acceso/marco-acceso';
 import { mensajeDeError } from '../../core/errores';
 import { Sesion } from '../../core/sesion';
 
@@ -21,7 +22,8 @@ function passwordsIguales(grupo: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-registro',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, MarcoAcceso],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './registro.html',
 })
 export class Registro {
@@ -30,6 +32,8 @@ export class Registro {
 
   readonly enviando = signal(false);
   readonly error = signal<string | null>(null);
+  /** Muestra las dos contraseñas en claro. */
+  readonly verPassword = signal(false);
 
   // Las mismas reglas que valida la API (UsuarioCrear en schemas.py),
   // para avisar antes de enviar. La API vuelve a validarlas igualmente.

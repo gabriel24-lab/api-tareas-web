@@ -1,8 +1,20 @@
-import { Component, OnInit, inject, signal, viewChild } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DatePipe } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 
+import { Icono } from '../../components/icono/icono';
+import { Logo } from '../../components/logo/logo';
 import { TareaFormulario } from '../../components/tarea-formulario/tarea-formulario';
 import { TareaItem } from '../../components/tarea-item/tarea-item';
 import { mensajeDeError } from '../../core/errores';
@@ -11,24 +23,33 @@ import { Sesion } from '../../core/sesion';
 import { TareasApi } from '../../core/tareas-api';
 
 const TAREAS_POR_PAGINA = 10;
+const DURACION_AVISO_MS = 3000;
 
 @Component({
   selector: 'app-tareas',
-  imports: [ReactiveFormsModule, TareaFormulario, TareaItem],
+  imports: [DatePipe, ReactiveFormsModule, Icono, Logo, TareaFormulario, TareaItem],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tareas.html',
 })
 export class Tareas implements OnInit {
   private readonly api = inject(TareasApi);
+  private readonly destroyRef = inject(DestroyRef);
   readonly sesion = inject(Sesion);
 
   private readonly formularioNueva = viewChild.required(TareaFormulario);
 
+  readonly hoy = new Date();
+
   // --- Estado de la pantalla (signals) ---
   readonly tareas = signal<Tarea[]>([]);
   readonly cargando = signal(true);
+  /** Diferencia la primera carga (esqueleto) de las siguientes (la lista se atenúa). */
+  readonly yaCargo = signal(false);
   readonly creando = signal(false);
   /** Id de la tarea que se está guardando, para desactivar sus botones. */
   readonly ocupadaId = signal<number | null>(null);
+  /** Id de la tarea recién creada o editada, para resaltarla un momento. */
+  readonly recienId = signal<number | null>(null);
   readonly error = signal<string | null>(null);
   readonly aviso = signal<string | null>(null);
 
@@ -37,6 +58,10 @@ export class Tareas implements OnInit {
   readonly pagina = signal(0);
   readonly hayPaginaSiguiente = signal(false);
   readonly buscar = new FormControl('', { nonNullable: true });
+  /** La búsqueda que ya se ha aplicado (tras la espera), para resaltar coincidencias. */
+  readonly busquedaAplicada = signal('');
+
+  readonly hayFiltros = computed(() => this.busquedaAplicada() !== '' || this.estado() !== 'todas');
 
   readonly opcionesEstado: { valor: FiltroEstado; texto: string }[] = [
     { valor: 'todas', texto: 'Todas' },
@@ -44,12 +69,22 @@ export class Tareas implements OnInit {
     { valor: 'completadas', texto: 'Completadas' },
   ];
 
+  private readonly textoBuscado = toSignal(this.buscar.valueChanges, { initialValue: '' });
+  readonly hayTextoBuscado = computed(() => this.textoBuscado() !== '');
+
+  private temporizadorAviso?: ReturnType<typeof setTimeout>;
+
   constructor() {
     // Espera 300 ms tras dejar de escribir antes de buscar,
     // para no hacer una petición por cada letra.
     this.buscar.valueChanges
       .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed())
-      .subscribe(() => this.irAPagina(0));
+      .subscribe((texto) => {
+        this.busquedaAplicada.set(texto.trim());
+        this.irAPagina(0);
+      });
+
+    this.destroyRef.onDestroy(() => clearTimeout(this.temporizadorAviso));
   }
 
   ngOnInit(): void {
@@ -67,7 +102,7 @@ export class Tareas implements OnInit {
     // Se pide una tarea de más: si llega, sabemos que hay página siguiente.
     this.api
       .listar({
-        buscar: this.buscar.value,
+        buscar: this.busquedaAplicada(),
         estado: this.estado(),
         limit: TAREAS_POR_PAGINA + 1,
         offset: this.pagina() * TAREAS_POR_PAGINA,
@@ -77,22 +112,40 @@ export class Tareas implements OnInit {
           this.hayPaginaSiguiente.set(tareas.length > TAREAS_POR_PAGINA);
           this.tareas.set(tareas.slice(0, TAREAS_POR_PAGINA));
           this.cargando.set(false);
+          this.yaCargo.set(true);
         },
         error: (error: unknown) => {
           this.error.set(mensajeDeError(error));
           this.cargando.set(false);
+          this.yaCargo.set(true);
         },
       });
   }
 
-  irAPagina(pagina: number): void {
+  irAPagina(pagina: number, subir = false): void {
     this.pagina.set(pagina);
     this.cargar();
+    if (subir) {
+      document.getElementById('lista')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
   cambiarFiltro(estado: FiltroEstado): void {
     this.estado.set(estado);
     this.irAPagina(0);
+  }
+
+  quitarFiltros(): void {
+    this.estado.set('todas');
+    if (this.buscar.value) {
+      this.buscar.setValue(''); // la búsqueda vacía recarga la lista ella sola
+    } else {
+      this.irAPagina(0);
+    }
+  }
+
+  limpiarBusqueda(): void {
+    this.buscar.setValue('');
   }
 
   crear(datos: TareaEntrada): void {
@@ -103,8 +156,13 @@ export class Tareas implements OnInit {
       next: (tarea) => {
         this.formularioNueva().reiniciar();
         this.creando.set(false);
-        this.mostrarAviso(`Tarea «${tarea.titulo}» creada.`);
-        this.cargar();
+        this.mostrarAviso('Tarea añadida');
+        // La API devuelve las tareas de la más antigua a la más nueva, así que la nueva
+        // quedaría al final (o en otra página). Se pone arriba para que se vea al momento.
+        if (this.seVeConLosFiltros(tarea)) {
+          this.tareas.update((lista) => [tarea, ...lista].slice(0, TAREAS_POR_PAGINA));
+          this.marcarRecien(tarea.id);
+        }
       },
       error: (error: unknown) => {
         this.error.set(mensajeDeError(error));
@@ -114,19 +172,42 @@ export class Tareas implements OnInit {
   }
 
   actualizar(tarea: Tarea, datos: TareaEntrada): void {
-    this.guardarCambio(tarea.id, this.api.actualizar(tarea.id, datos));
+    this.ocupadaId.set(tarea.id);
+    this.error.set(null);
+    this.api.actualizar(tarea.id, datos).subscribe({
+      next: (actualizada) => {
+        this.reemplazar(actualizada);
+        this.ocupadaId.set(null);
+        this.marcarRecien(actualizada.id);
+        this.mostrarAviso('Cambios guardados');
+      },
+      error: (error: unknown) => this.fallo(error),
+    });
   }
 
+  /**
+   * Cambio "optimista": la casilla se marca al instante y la petición va detrás.
+   * Si la API falla, se deshace el cambio y se muestra el error.
+   */
   cambiarEstado(tarea: Tarea, completada: boolean): void {
-    this.guardarCambio(tarea.id, this.api.cambiarEstado(tarea.id, completada));
+    this.error.set(null);
+    this.reemplazar({ ...tarea, completada });
+    this.api.cambiarEstado(tarea.id, completada).subscribe({
+      next: (actualizada) => this.reemplazar(actualizada),
+      error: (error: unknown) => {
+        this.reemplazar(tarea);
+        this.error.set(mensajeDeError(error));
+      },
+    });
   }
 
   eliminar(tarea: Tarea): void {
     this.ocupadaId.set(tarea.id);
+    this.error.set(null);
     this.api.eliminar(tarea.id).subscribe({
       next: () => {
         this.ocupadaId.set(null);
-        this.mostrarAviso(`Tarea «${tarea.titulo}» eliminada.`);
+        this.mostrarAviso('Tarea eliminada');
         // Si era la última tarea de la página, vuelve a la anterior.
         const quedaVacia = this.tareas().length === 1 && this.pagina() > 0;
         this.irAPagina(quedaVacia ? this.pagina() - 1 : this.pagina());
@@ -135,17 +216,18 @@ export class Tareas implements OnInit {
     });
   }
 
-  /** Para editar y cambiar de estado: reemplaza la tarea en la lista con la respuesta. */
-  private guardarCambio(id: number, peticion: ReturnType<TareasApi['actualizar']>): void {
-    this.ocupadaId.set(id);
-    this.error.set(null);
-    peticion.subscribe({
-      next: (actualizada) => {
-        this.tareas.update((lista) => lista.map((t) => (t.id === id ? actualizada : t)));
-        this.ocupadaId.set(null);
-      },
-      error: (error: unknown) => this.fallo(error),
-    });
+  /** ¿Aparecería esta tarea con el filtro y la búsqueda actuales? */
+  private seVeConLosFiltros(tarea: Tarea): boolean {
+    if (this.estado() === 'completadas' && !tarea.completada) {
+      return false;
+    }
+    const termino = this.busquedaAplicada().toLowerCase();
+    const texto = `${tarea.titulo} ${tarea.descripcion ?? ''}`.toLowerCase();
+    return termino === '' || texto.includes(termino);
+  }
+
+  private reemplazar(tarea: Tarea): void {
+    this.tareas.update((lista) => lista.map((t) => (t.id === tarea.id ? tarea : t)));
   }
 
   private fallo(error: unknown): void {
@@ -153,12 +235,18 @@ export class Tareas implements OnInit {
     this.ocupadaId.set(null);
   }
 
-  private mostrarAviso(texto: string): void {
-    this.aviso.set(texto);
+  private marcarRecien(id: number): void {
+    this.recienId.set(id);
     setTimeout(() => {
-      if (this.aviso() === texto) {
-        this.aviso.set(null);
+      if (this.recienId() === id) {
+        this.recienId.set(null);
       }
-    }, 3000);
+    }, 1700);
+  }
+
+  private mostrarAviso(texto: string): void {
+    clearTimeout(this.temporizadorAviso);
+    this.aviso.set(texto);
+    this.temporizadorAviso = setTimeout(() => this.aviso.set(null), DURACION_AVISO_MS);
   }
 }

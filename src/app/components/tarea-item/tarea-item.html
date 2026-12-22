@@ -1,73 +1,108 @@
-<div class="tarjeta p-4" [class.opacity-60]="ocupado()">
+<div
+  class="fila px-4 py-3.5 transition-opacity sm:px-5"
+  [class.recien]="recien()"
+  [class.opacity-60]="ocupado()"
+>
   @if (editando()) {
     <app-tarea-formulario
       [tarea]="tarea()"
-      textoBoton="Guardar"
-      [cancelable]="true"
       [ocupado]="ocupado()"
       (guardar)="guardarCambios($event)"
-      (cancelar)="editando.set(false)"
+      (cancelar)="cancelarEdicion()"
     />
   } @else {
     <div class="flex items-start gap-3">
-      <input
-        type="checkbox"
-        class="mt-1 size-5 cursor-pointer accent-indigo-600"
-        [checked]="tarea().completada"
-        [disabled]="ocupado()"
-        [attr.aria-label]="tarea().completada ? 'Marcar como pendiente' : 'Marcar como completada'"
-        (change)="cambiarEstado.emit(!tarea().completada)"
-      />
+      <!-- La etiqueta amplía la zona que se puede tocar a 44 px. -->
+      <label class="-m-2.5 grid shrink-0 cursor-pointer place-items-center p-2.5">
+        <span class="casilla">
+          <input
+            type="checkbox"
+            [checked]="tarea().completada"
+            [disabled]="ocupado()"
+            [attr.aria-label]="
+              (tarea().completada ? 'Marcar como pendiente: ' : 'Marcar como completada: ') +
+              tarea().titulo
+            "
+            (change)="cambiarEstado.emit(!tarea().completada)"
+          />
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              pathLength="1"
+              d="M5 12.5l4.5 4.5L19 7.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </span>
+      </label>
 
-      <div class="min-w-0 flex-1">
-        <p
-          class="font-medium break-words"
-          [class.text-slate-400]="tarea().completada"
-          [class.line-through]="tarea().completada"
-        >
-          {{ tarea().titulo }}
+      <div class="min-w-0 flex-1 pt-px">
+        <p class="leading-snug font-medium break-words">
+          <span class="tachable" [class.tachado]="tarea().completada">
+            <app-resaltado [texto]="tarea().titulo" [busqueda]="busqueda()" />
+          </span>
         </p>
-        @if (tarea().descripcion) {
-          <p class="mt-1 text-sm break-words whitespace-pre-line text-slate-500">
-            {{ tarea().descripcion }}
+        @if (tarea().descripcion; as descripcion) {
+          <p class="mt-1 text-sm break-words whitespace-pre-line text-tinta-suave">
+            <app-resaltado [texto]="descripcion" [busqueda]="busqueda()" />
           </p>
         }
-        <p class="mt-2 text-xs text-slate-400">
-          Creada el {{ tarea().fecha_creacion | date: 'd MMM y, HH:mm' }}
+        <p class="mt-1.5 text-xs text-tinta-suave">
+          <time [attr.datetime]="tarea().fecha_creacion">
+            {{ tarea().fecha_creacion | date: "d 'de' MMM, HH:mm" }}
+          </time>
         </p>
       </div>
 
-      <div class="flex shrink-0 gap-1">
-        @if (confirmandoBorrado()) {
-          <button type="button" class="boton-peligro px-3 py-1" (click)="eliminar.emit()">
-            Eliminar
-          </button>
+      @if (!confirmandoBorrado()) {
+        <div class="acciones -my-2 -mr-2 flex shrink-0">
           <button
+            #botonEditar
             type="button"
-            class="boton-secundario px-3 py-1"
-            (click)="confirmandoBorrado.set(false)"
-          >
-            No
-          </button>
-        } @else {
-          <button
-            type="button"
-            class="boton-secundario px-3 py-1"
+            class="boton-icono"
             [disabled]="ocupado()"
+            [attr.aria-label]="'Editar: ' + tarea().titulo"
+            title="Editar"
             (click)="editando.set(true)"
           >
-            Editar
+            <app-icono nombre="editar" [tamano]="18" />
           </button>
           <button
             type="button"
-            class="boton-secundario px-3 py-1 text-rose-600"
+            class="boton-icono hover:bg-corrector-claro hover:text-corrector"
             [disabled]="ocupado()"
-            (click)="confirmandoBorrado.set(true)"
+            [attr.aria-label]="'Eliminar: ' + tarea().titulo"
+            title="Eliminar"
+            (click)="pedirConfirmacion()"
           >
-            Borrar
+            <app-icono nombre="eliminar" [tamano]="18" />
           </button>
-        }
-      </div>
+        </div>
+      }
     </div>
+
+    @if (confirmandoBorrado()) {
+      <div
+        class="mt-3 flex flex-wrap items-center justify-end gap-2 rounded-xl bg-corrector-claro p-2 pl-4 sm:ml-9"
+        role="group"
+        aria-label="Confirmar eliminación"
+      >
+        <p class="mr-auto text-sm font-medium text-corrector">¿Eliminar esta tarea?</p>
+        <button
+          #botonNoEliminar
+          type="button"
+          class="boton-secundario min-h-10"
+          (click)="confirmandoBorrado.set(false)"
+        >
+          Cancelar
+        </button>
+        <button type="button" class="boton-peligro min-h-10" (click)="eliminar.emit()">
+          Eliminar
+        </button>
+      </div>
+    }
   }
 </div>

@@ -1,7 +1,9 @@
+import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { Subject, of } from 'rxjs';
 
+import { partirPorCoincidencias } from '../../components/resaltado/resaltado';
 import { Tarea } from '../../core/modelos';
 import { Sesion } from '../../core/sesion';
 import { TareasApi } from '../../core/tareas-api';
@@ -69,7 +71,7 @@ describe('Página de tareas', () => {
 
   it('muestra un mensaje cuando no hay tareas y no la paginación', async () => {
     const pagina = await mostrar([]);
-    expect(pagina.textContent).toContain('Todavía no tienes tareas');
+    expect(pagina.textContent).toContain('Tu lista está vacía');
     expect(pagina.querySelector('nav[aria-label="Paginación"]')).toBeNull();
   });
 
@@ -82,5 +84,40 @@ describe('Página de tareas', () => {
       b.textContent?.includes('Siguiente'),
     );
     expect(siguiente?.disabled).toBe(false);
+  });
+
+  it('marcar una tarea la actualiza al instante, antes de que responda la API', async () => {
+    const pagina = await mostrar([tarea(1, 'Comprar pan')]);
+    // La API "tarda": cambiarEstado devuelve un observable que nunca emite.
+    const apiConEstado = TestBed.inject(TareasApi) as unknown as {
+      cambiarEstado: ReturnType<typeof vi.fn>;
+    };
+    apiConEstado.cambiarEstado = vi.fn().mockReturnValue(new Subject());
+
+    pagina.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click();
+    await TestBed.inject(ApplicationRef).whenStable();
+
+    expect(pagina.querySelector('.tachable')?.classList).toContain('tachado');
+    expect(apiConEstado.cambiarEstado).toHaveBeenCalledWith(1, true);
+  });
+});
+
+describe('partirPorCoincidencias', () => {
+  it('separa las coincidencias sin distinguir mayúsculas', () => {
+    expect(partirPorCoincidencias('Comprar PAN y pan rallado', 'pan')).toEqual([
+      { texto: 'Comprar ', coincide: false },
+      { texto: 'PAN', coincide: true },
+      { texto: ' y ', coincide: false },
+      { texto: 'pan', coincide: true },
+      { texto: ' rallado', coincide: false },
+    ]);
+  });
+
+  it('trata los símbolos de la búsqueda como texto normal', () => {
+    expect(partirPorCoincidencias('¿Cuánto es 2+2?', '2+2')).toEqual([
+      { texto: '¿Cuánto es ', coincide: false },
+      { texto: '2+2', coincide: true },
+      { texto: '?', coincide: false },
+    ]);
   });
 });

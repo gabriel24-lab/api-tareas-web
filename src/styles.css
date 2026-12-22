@@ -1,59 +1,222 @@
 @import 'tailwindcss';
+/* Fuente de los títulos. Es variable (un solo archivo para todos los grosores) y
+   con font-display: swap: el texto se ve al instante y la fuente se aplica al llegar.
+   El navegador solo descarga el subconjunto "latin" (unos 40 KB). */
+@import '@fontsource-variable/bricolage-grotesque/wght.css';
 
 /*
- * Clases reutilizables construidas con utilidades de Tailwind.
- * Así las plantillas no repiten la misma lista larga de clases en cada botón.
- * En Tailwind 4 se declaran con @utility y se pueden combinar entre sí con @apply.
+ * Sistema de diseño: "lista a bolígrafo".
+ * Papel frío, tinta azul oscura, bolígrafo azul para las acciones,
+ * subrayador amarillo para lo que coincide o acaba de cambiar.
+ * Estos nombres generan utilidades de Tailwind: bg-papel, text-tinta, border-linea…
  */
+@theme {
+  --color-papel: #f2f4ef;
+  --color-hoja: #ffffff;
+  --color-linea: #dce1da;
+  --color-tinta: #17233b;
+  --color-tinta-suave: #5b6578;
+  --color-boli: #2546c4;
+  --color-boli-oscuro: #1b3497;
+  --color-boli-claro: #e7ecfb;
+  --color-marcador: #f5e05a;
+  --color-corrector: #b83a30;
+  --color-corrector-claro: #fbeceb;
 
-@utility tarjeta {
-  @apply rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200;
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-papel font-sans text-tinta antialiased;
+  }
+
+  /* Foco visible solo con teclado, en el azul del bolígrafo. */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-boli;
+  }
+
+  ::selection {
+    @apply bg-marcador text-tinta;
+  }
+}
+
+/* ---------- Piezas reutilizables ---------- */
+
+/* La "hoja" de papel donde va el contenido principal. */
+@utility hoja {
+  @apply rounded-2xl border border-linea bg-hoja shadow-[0_1px_2px_rgb(23_35_59/0.06)];
 }
 
 @utility etiqueta {
-  @apply mb-1 block text-sm font-medium text-slate-700;
+  @apply mb-1.5 block text-sm font-medium text-tinta;
 }
 
+/* text-base (16 px) en los campos: evita que el iPhone haga zoom al escribir. */
 @utility campo {
-  @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none disabled:bg-slate-100;
+  @apply block w-full rounded-xl border border-linea bg-hoja px-3.5 py-2.5 text-base text-tinta transition-colors placeholder:text-tinta-suave/70 hover:border-tinta-suave/40 focus:border-boli focus:ring-3 focus:ring-boli/15 focus:outline-none disabled:opacity-60;
 }
 
 @utility campo-invalido {
-  @apply border-rose-400 focus:border-rose-500 focus:ring-rose-200;
+  @apply border-corrector focus:border-corrector focus:ring-corrector/15;
 }
 
 @utility error-campo {
-  @apply mt-1 text-sm text-rose-600;
+  @apply mt-1.5 text-sm text-corrector;
 }
 
 @utility boton {
-  @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition focus:ring-2 focus:ring-offset-1 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold whitespace-nowrap transition-[background-color,color,box-shadow,transform] select-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
 }
 
 @utility boton-primario {
-  @apply boton bg-indigo-600 text-white hover:bg-indigo-700 focus:ring-indigo-400;
+  @apply boton bg-boli text-white hover:bg-boli-oscuro;
 }
 
 @utility boton-secundario {
-  @apply boton bg-white text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50 focus:ring-slate-400;
+  @apply boton bg-hoja text-tinta ring-1 ring-linea ring-inset hover:bg-papel;
 }
 
 @utility boton-peligro {
-  @apply boton bg-rose-600 text-white hover:bg-rose-700 focus:ring-rose-400;
+  @apply boton bg-corrector text-white hover:bg-corrector/90;
+}
+
+/* Botón solo con icono (editar, eliminar…). 44 px: tamaño cómodo para el dedo. */
+@utility boton-icono {
+  @apply inline-grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl text-tinta-suave transition-colors hover:bg-papel hover:text-tinta disabled:pointer-events-none disabled:opacity-40;
 }
 
 @utility alerta-error {
-  @apply rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700 ring-1 ring-rose-200;
+  @apply rounded-xl bg-corrector-claro px-4 py-3 text-sm text-corrector;
 }
 
 @utility alerta-info {
-  @apply rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800 ring-1 ring-amber-200;
-}
-
-@utility alerta-exito {
-  @apply rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800 ring-1 ring-emerald-200;
+  @apply rounded-xl bg-boli-claro px-4 py-3 text-sm text-boli-oscuro;
 }
 
 @utility enlace {
-  @apply font-semibold text-indigo-600 hover:text-indigo-700 hover:underline;
+  @apply font-semibold text-boli underline decoration-boli/30 underline-offset-4 transition-colors hover:decoration-boli;
+}
+
+/* ---------- El gesto de la app: marcar y tachar ---------- */
+
+/* Casilla redonda. El tick es un SVG que se "dibuja" al marcarla. */
+.casilla {
+  @apply relative grid size-6 shrink-0 place-items-center;
+}
+
+.casilla input {
+  @apply size-6 cursor-pointer appearance-none rounded-full border-2 border-tinta-suave/50 bg-hoja transition-colors hover:border-boli checked:border-boli checked:bg-boli disabled:cursor-wait;
+}
+
+.casilla svg {
+  @apply pointer-events-none absolute size-3.5 text-white;
+}
+
+.casilla path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.28s ease-out 0.06s;
+}
+
+.casilla input:checked + svg path {
+  stroke-dashoffset: 0;
+}
+
+/*
+ * Tachado dibujado: una línea de fondo que crece de 0 % a 100 %.
+ * Al ser un elemento en línea, recorre también los títulos de varias líneas.
+ */
+.tachable {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 58%;
+  background-size: 0% 2px;
+  transition:
+    background-size 0.35s ease-out,
+    color 0.2s;
+}
+
+.tachable.tachado {
+  background-size: 100% 2px;
+  @apply text-tinta-suave;
+}
+
+/* Coincidencias de la búsqueda, como pasadas con subrayador. */
+mark.resaltado {
+  /* Sin relleno lateral: si no, una palabra resaltada a medias parece partida. */
+  @apply rounded-[2px] bg-marcador/80 text-inherit;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Fila recién creada o editada: un toque de subrayador que se desvanece. */
+@keyframes subrayar {
+  from {
+    background-color: rgb(245 224 90 / 0.45);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+.recien {
+  animation: subrayar 1.6s ease-out;
+}
+
+/* Con ratón, los botones de cada fila aparecen al pasar por encima.
+   En pantallas táctiles (no hay "hover") se ven siempre. */
+@media (hover: hover) and (pointer: fine) {
+  .fila .acciones {
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .fila:hover .acciones,
+  .fila:focus-within .acciones {
+    opacity: 1;
+  }
+}
+
+/* Esqueleto de carga. */
+@keyframes latido {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.esqueleto {
+  @apply rounded-md bg-linea;
+  animation: latido 1.4s ease-in-out infinite;
+}
+
+/* Aviso flotante (abajo, cerca del pulgar en el móvil). */
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.aviso {
+  animation: aparecer 0.2s ease-out;
+}
+
+/* Quien pide menos movimiento en su sistema ve directamente el estado final. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
 }

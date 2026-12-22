@@ -1,38 +1,114 @@
-<form class="space-y-3" [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
-  <div>
-    <label class="sr-only" [for]="'titulo-' + (tarea()?.id ?? 'nueva')">Título</label>
-    <input
-      [id]="'titulo-' + (tarea()?.id ?? 'nueva')"
-      type="text"
-      class="campo"
-      placeholder="¿Qué tienes que hacer?"
-      formControlName="titulo"
-      maxlength="100"
-      [class.campo-invalido]="
-        formulario.controls.titulo.touched && formulario.controls.titulo.invalid
-      "
-    />
-    @if (formulario.controls.titulo.touched && formulario.controls.titulo.invalid) {
-      <p class="error-campo">El título es obligatorio (máximo 100 caracteres).</p>
-    }
-  </div>
+﻿@if (tarea()) {
+  <!-- Editar -->
+  <form
+    class="space-y-3"
+    [formGroup]="formulario"
+    (ngSubmit)="enviar()"
+    (keydown.escape)="cancelar.emit()"
+    novalidate
+  >
+    <div>
+      <label class="sr-only" [for]="'titulo-' + tarea()!.id">Título</label>
+      <input
+        #campoTitulo
+        [id]="'titulo-' + tarea()!.id"
+        type="text"
+        class="campo font-medium"
+        formControlName="titulo"
+        enterkeyhint="done"
+        [maxlength]="maxTitulo"
+        [class.campo-invalido]="tituloInvalido"
+        [attr.aria-invalid]="tituloInvalido"
+      />
+      @if (tituloInvalido) {
+        <p class="error-campo">La tarea necesita un título.</p>
+      }
+    </div>
 
-  <div>
-    <label class="sr-only" [for]="'descripcion-' + (tarea()?.id ?? 'nueva')">Descripción</label>
-    <textarea
-      [id]="'descripcion-' + (tarea()?.id ?? 'nueva')"
-      class="campo resize-y"
-      rows="2"
-      placeholder="Descripción (opcional)"
-      formControlName="descripcion"
-      maxlength="500"
-    ></textarea>
-  </div>
+    <div>
+      <label class="sr-only" [for]="'descripcion-' + tarea()!.id">Descripción</label>
+      <textarea
+        #campoDescripcion
+        [id]="'descripcion-' + tarea()!.id"
+        class="campo field-sizing-content min-h-20 resize-y text-sm"
+        placeholder="Descripción (opcional)"
+        formControlName="descripcion"
+        [maxlength]="maxDescripcion"
+      ></textarea>
+    </div>
 
-  <div class="flex justify-end gap-2">
-    @if (cancelable()) {
+    <div class="flex justify-end gap-2">
       <button type="button" class="boton-secundario" (click)="cancelar.emit()">Cancelar</button>
+      <button type="submit" class="boton-primario" [disabled]="ocupado()">Guardar cambios</button>
+    </div>
+  </form>
+} @else {
+  <!-- Crear: barra rápida -->
+  <form
+    class="hoja transition-[border-color,box-shadow] focus-within:border-boli focus-within:ring-3 focus-within:ring-boli/15"
+    [class.border-corrector]="tituloInvalido"
+    [formGroup]="formulario"
+    (ngSubmit)="enviar()"
+    novalidate
+  >
+    <div class="flex items-center gap-2 p-2">
+      <label class="sr-only" for="nueva-tarea">Nueva tarea</label>
+      <input
+        #campoTitulo
+        id="nueva-tarea"
+        type="text"
+        class="min-w-0 flex-1 bg-transparent px-3 py-2 text-base outline-none placeholder:text-tinta-suave/70"
+        placeholder="Añade una tarea…"
+        formControlName="titulo"
+        autocomplete="off"
+        enterkeyhint="send"
+        [maxlength]="maxTitulo"
+        [attr.aria-invalid]="tituloInvalido"
+        aria-describedby="nueva-tarea-ayuda"
+      />
+      <button
+        type="submit"
+        class="boton-primario px-3 sm:px-4"
+        [disabled]="ocupado()"
+        aria-label="Añadir tarea"
+      >
+        <app-icono nombre="mas" [tamano]="18" />
+        <span class="hidden sm:inline">Añadir</span>
+      </button>
+    </div>
+
+    @if (conDescripcion()) {
+      <div class="px-2">
+        <label class="sr-only" for="nueva-descripcion">Descripción</label>
+        <textarea
+          #campoDescripcion
+          id="nueva-descripcion"
+          class="campo field-sizing-content min-h-20 resize-y text-sm"
+          placeholder="Detalles, enlaces, lo que necesites recordar…"
+          formControlName="descripcion"
+          [maxlength]="maxDescripcion"
+        ></textarea>
+      </div>
     }
-    <button type="submit" class="boton-primario" [disabled]="ocupado()">{{ textoBoton() }}</button>
-  </div>
-</form>
+
+    <div
+      id="nueva-tarea-ayuda"
+      class="flex min-h-10 items-center justify-between gap-3 px-2 pb-1 text-sm"
+    >
+      <button
+        type="button"
+        class="cursor-pointer rounded-lg px-3 py-1.5 font-medium text-tinta-suave hover:bg-papel hover:text-tinta"
+        [attr.aria-expanded]="conDescripcion()"
+        (click)="alternarDescripcion()"
+      >
+        {{ conDescripcion() ? 'Quitar descripción' : 'Añadir descripción' }}
+      </button>
+
+      @if (tituloInvalido) {
+        <span class="px-3 text-corrector">Escribe un título primero.</span>
+      } @else if (contador(); as texto) {
+        <span class="px-3 text-tinta-suave tabular-nums">{{ texto }}</span>
+      }
+    </div>
+  </form>
+}

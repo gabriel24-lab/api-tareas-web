@@ -1,58 +1,72 @@
-<div class="flex min-h-screen items-center justify-center px-4">
-  <div class="w-full max-w-sm">
-    <h1 class="mb-1 text-center text-3xl font-bold text-slate-900">Tareas</h1>
-    <p class="mb-6 text-center text-slate-500">Inicia sesión para ver tus tareas</p>
+<app-marco-acceso titulo="Inicia sesión" subtitulo="Entra para ver tus tareas.">
+  <form class="space-y-5" [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+    @if (sesion() === 'caducada') {
+      <p class="alerta-info" role="status">Tu sesión ha caducado. Vuelve a entrar.</p>
+    }
 
-    <form class="tarjeta space-y-4" [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
-      @if (sesion() === 'caducada') {
-        <p class="alerta-info">Tu sesión ha caducado. Vuelve a iniciar sesión.</p>
+    @if (error(); as mensaje) {
+      <p class="alerta-error" role="alert">{{ mensaje }}</p>
+    }
+
+    <div>
+      <label class="etiqueta" for="email">Email</label>
+      <input
+        id="email"
+        type="email"
+        inputmode="email"
+        class="campo"
+        formControlName="email"
+        autocomplete="email"
+        autocapitalize="none"
+        spellcheck="false"
+        [class.campo-invalido]="
+          formulario.controls.email.touched && formulario.controls.email.invalid
+        "
+        [attr.aria-invalid]="formulario.controls.email.touched && formulario.controls.email.invalid"
+        aria-describedby="email-error"
+      />
+      @if (formulario.controls.email.touched && formulario.controls.email.invalid) {
+        <p id="email-error" class="error-campo">Escribe un email válido, como ana@ejemplo.com.</p>
       }
+    </div>
 
-      @if (error(); as mensaje) {
-        <p class="alerta-error" role="alert">{{ mensaje }}</p>
-      }
-
-      <div>
-        <label class="etiqueta" for="email">Email</label>
-        <input
-          id="email"
-          type="email"
-          class="campo"
-          formControlName="email"
-          autocomplete="email"
-          [class.campo-invalido]="
-            formulario.controls.email.touched && formulario.controls.email.invalid
-          "
-        />
-        @if (formulario.controls.email.touched && formulario.controls.email.invalid) {
-          <p class="error-campo">Escribe un email válido.</p>
-        }
-      </div>
-
-      <div>
-        <label class="etiqueta" for="password">Contraseña</label>
+    <div>
+      <label class="etiqueta" for="password">Contraseña</label>
+      <div class="relative">
         <input
           id="password"
-          type="password"
-          class="campo"
+          class="campo pr-24"
           formControlName="password"
           autocomplete="current-password"
+          [type]="verPassword() ? 'text' : 'password'"
           [class.campo-invalido]="
             formulario.controls.password.touched && formulario.controls.password.invalid
           "
+          [attr.aria-invalid]="
+            formulario.controls.password.touched && formulario.controls.password.invalid
+          "
+          aria-describedby="password-error"
         />
-        @if (formulario.controls.password.touched && formulario.controls.password.invalid) {
-          <p class="error-campo">Escribe tu contraseña.</p>
-        }
+        <button
+          type="button"
+          class="absolute inset-y-1 right-1 cursor-pointer rounded-lg px-3 text-sm font-medium text-tinta-suave hover:bg-papel hover:text-tinta"
+          [attr.aria-pressed]="verPassword()"
+          (click)="verPassword.set(!verPassword())"
+        >
+          {{ verPassword() ? 'Ocultar' : 'Mostrar' }}
+        </button>
       </div>
+      @if (formulario.controls.password.touched && formulario.controls.password.invalid) {
+        <p id="password-error" class="error-campo">Escribe tu contraseña.</p>
+      }
+    </div>
 
-      <button type="submit" class="boton-primario w-full" [disabled]="enviando()">
-        {{ enviando() ? 'Entrando…' : 'Iniciar sesión' }}
-      </button>
-    </form>
+    <button type="submit" class="boton-primario w-full" [disabled]="enviando()">
+      {{ enviando() ? 'Entrando…' : 'Entrar' }}
+    </button>
+  </form>
 
-    <p class="mt-6 text-center text-sm text-slate-600">
-      ¿No tienes cuenta? <a routerLink="/registro" class="enlace">Crear una</a>
-    </p>
-  </div>
-</div>
+  <p class="mt-8 text-tinta-suave">
+    ¿Primera vez aquí? <a routerLink="/registro" class="enlace">Crea una cuenta</a>
+  </p>
+</app-marco-acceso>
