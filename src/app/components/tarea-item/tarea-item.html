@@ -1,4 +1,4 @@
-<li class="tarjeta p-4" [class.opacity-60]="ocupado()">
+<div class="tarjeta p-4" [class.opacity-60]="ocupado()">
   @if (editando()) {
     <app-tarea-formulario
       [tarea]="tarea()"
@@ -72,4 +72,4 @@
       </div>
     </div>
   }
-</li>
+</div>

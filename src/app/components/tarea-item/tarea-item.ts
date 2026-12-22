@@ -11,6 +11,9 @@ import { TareaFormulario } from '../tarea-formulario/tarea-formulario';
 @Component({
   selector: 'app-tarea-item',
   imports: [DatePipe, TareaFormulario],
+  // El propio <app-tarea-item> es el elemento de la lista (dentro de un <ul>).
+  // "block" hace que respete el espacio entre tarjetas (por defecto es inline).
+  host: { class: 'block', role: 'listitem' },
   templateUrl: './tarea-item.html',
 })
 export class TareaItem {
