@@ -1,0 +1,3 @@
+# Guarda y descarga siempre los archivos de texto con saltos de línea LF,
+# también en Windows. Así Prettier (que espera LF) no da errores de formato.
+* text=auto eol=lf
