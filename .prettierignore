@@ -1,0 +1,4 @@
+# Archivos que Prettier no debe formatear (además de los de .gitignore).
+package-lock.json
+dist
+.angular

@@ -37,7 +37,11 @@
       [formControl]="buscar"
     />
 
-    <div class="flex rounded-lg bg-white p-1 ring-1 ring-slate-200" role="group" aria-label="Filtrar por estado">
+    <div
+      class="flex rounded-lg bg-white p-1 ring-1 ring-slate-200"
+      role="group"
+      aria-label="Filtrar por estado"
+    >
       @for (opcion of opcionesEstado; track opcion.valor) {
         <button
           type="button"

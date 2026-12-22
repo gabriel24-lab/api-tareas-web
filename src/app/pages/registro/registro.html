@@ -16,7 +16,9 @@
           class="campo"
           formControlName="email"
           autocomplete="email"
-          [class.campo-invalido]="formulario.controls.email.touched && formulario.controls.email.invalid"
+          [class.campo-invalido]="
+            formulario.controls.email.touched && formulario.controls.email.invalid
+          "
         />
         @if (formulario.controls.email.touched && formulario.controls.email.invalid) {
           <p class="error-campo">Escribe un email válido.</p>

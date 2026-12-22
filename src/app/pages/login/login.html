@@ -4,7 +4,7 @@
     <p class="mb-6 text-center text-slate-500">Inicia sesión para ver tus tareas</p>
 
     <form class="tarjeta space-y-4" [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
-      @if (motivo() === 'caducada') {
+      @if (sesion() === 'caducada') {
         <p class="alerta-info">Tu sesión ha caducado. Vuelve a iniciar sesión.</p>
       }
 
@@ -20,7 +20,9 @@
           class="campo"
           formControlName="email"
           autocomplete="email"
-          [class.campo-invalido]="formulario.controls.email.touched && formulario.controls.email.invalid"
+          [class.campo-invalido]="
+            formulario.controls.email.touched && formulario.controls.email.invalid
+          "
         />
         @if (formulario.controls.email.touched && formulario.controls.email.invalid) {
           <p class="error-campo">Escribe un email válido.</p>

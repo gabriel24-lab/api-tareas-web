@@ -15,9 +15,7 @@
         class="mt-1 size-5 cursor-pointer accent-indigo-600"
         [checked]="tarea().completada"
         [disabled]="ocupado()"
-        [attr.aria-label]="
-          tarea().completada ? 'Marcar como pendiente' : 'Marcar como completada'
-        "
+        [attr.aria-label]="tarea().completada ? 'Marcar como pendiente' : 'Marcar como completada'"
         (change)="cambiarEstado.emit(!tarea().completada)"
       />
 

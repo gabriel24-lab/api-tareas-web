@@ -11,11 +11,11 @@ import { Sesion } from '../../core/sesion';
   templateUrl: './login.html',
 })
 export class Login {
-  private readonly sesion = inject(Sesion);
+  private readonly auth = inject(Sesion);
   private readonly router = inject(Router);
 
   /** Viene de la URL (?sesion=caducada) cuando el token caducó. */
-  readonly motivo = input<string | undefined>(undefined, { alias: 'sesion' });
+  readonly sesion = input<string>();
 
   readonly enviando = signal(false);
   readonly error = signal<string | null>(null);
@@ -35,7 +35,7 @@ export class Login {
     this.enviando.set(true);
     this.error.set(null);
 
-    this.sesion.iniciarSesion(email, password).subscribe({
+    this.auth.iniciarSesion(email, password).subscribe({
       next: () => void this.router.navigate(['/tareas']),
       error: (error: unknown) => {
         this.error.set(mensajeDeError(error));

@@ -8,7 +8,9 @@
       placeholder="¿Qué tienes que hacer?"
       formControlName="titulo"
       maxlength="100"
-      [class.campo-invalido]="formulario.controls.titulo.touched && formulario.controls.titulo.invalid"
+      [class.campo-invalido]="
+        formulario.controls.titulo.touched && formulario.controls.titulo.invalid
+      "
     />
     @if (formulario.controls.titulo.touched && formulario.controls.titulo.invalid) {
       <p class="error-campo">El título es obligatorio (máximo 100 caracteres).</p>
