@@ -157,12 +157,20 @@ export class Tareas implements OnInit {
         this.formularioNueva().reiniciar();
         this.creando.set(false);
         this.mostrarAviso('Tarea añadida');
-        // La API devuelve las tareas de la más antigua a la más nueva, así que la nueva
-        // quedaría al final (o en otra página). Se pone arriba para que se vea al momento.
-        if (this.seVeConLosFiltros(tarea)) {
-          this.tareas.update((lista) => [tarea, ...lista].slice(0, TAREAS_POR_PAGINA));
-          this.marcarRecien(tarea.id);
+        if (!this.seVeConLosFiltros(tarea)) {
+          return;
         }
+        // La API devuelve primero las más nuevas, así que la tarea nueva va en la página 1.
+        if (this.pagina() > 0) {
+          this.irAPagina(0, true);
+        } else {
+          // Ya estamos en la página 1: se añade arriba sin volver a pedir la lista.
+          if (this.tareas().length === TAREAS_POR_PAGINA) {
+            this.hayPaginaSiguiente.set(true); // la última se pasa a la página 2
+          }
+          this.tareas.update((lista) => [tarea, ...lista].slice(0, TAREAS_POR_PAGINA));
+        }
+        this.marcarRecien(tarea.id);
       },
       error: (error: unknown) => {
         this.error.set(mensajeDeError(error));

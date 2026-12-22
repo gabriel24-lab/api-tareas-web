@@ -100,6 +100,28 @@ describe('Página de tareas', () => {
     expect(pagina.querySelector('.tachable')?.classList).toContain('tachado');
     expect(apiConEstado.cambiarEstado).toHaveBeenCalledWith(1, true);
   });
+
+  it('una tarea nueva sale arriba y, con la página llena, activa "Siguiente"', async () => {
+    const diez = Array.from({ length: 10 }, (_, i) => tarea(10 - i, `Tarea ${10 - i}`));
+    const pagina = await mostrar(diez);
+    const api = TestBed.inject(TareasApi) as unknown as { crear: ReturnType<typeof vi.fn> };
+    api.crear = vi.fn().mockReturnValue(of(tarea(11, 'Tarea nueva')));
+
+    const titulo = pagina.querySelector<HTMLInputElement>('input[placeholder="Añade una tarea…"]')!;
+    titulo.value = 'Tarea nueva';
+    titulo.dispatchEvent(new Event('input'));
+    titulo.form!.requestSubmit();
+    await TestBed.inject(ApplicationRef).whenStable();
+
+    const items = pagina.querySelectorAll('app-tarea-item');
+    expect(items.length).toBe(10);
+    expect(items[0].textContent).toContain('Tarea nueva');
+    expect(items[9].textContent).toContain('Tarea 2'); // la Tarea 1 pasa a la página 2
+    const siguiente = Array.from(pagina.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Siguiente'),
+    );
+    expect(siguiente?.disabled).toBe(false);
+  });
 });
 
 describe('partirPorCoincidencias', () => {
