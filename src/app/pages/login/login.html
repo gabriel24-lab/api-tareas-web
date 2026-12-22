@@ -1,0 +1,56 @@
+<div class="flex min-h-screen items-center justify-center px-4">
+  <div class="w-full max-w-sm">
+    <h1 class="mb-1 text-center text-3xl font-bold text-slate-900">Tareas</h1>
+    <p class="mb-6 text-center text-slate-500">Inicia sesión para ver tus tareas</p>
+
+    <form class="tarjeta space-y-4" [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+      @if (motivo() === 'caducada') {
+        <p class="alerta-info">Tu sesión ha caducado. Vuelve a iniciar sesión.</p>
+      }
+
+      @if (error(); as mensaje) {
+        <p class="alerta-error" role="alert">{{ mensaje }}</p>
+      }
+
+      <div>
+        <label class="etiqueta" for="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          class="campo"
+          formControlName="email"
+          autocomplete="email"
+          [class.campo-invalido]="formulario.controls.email.touched && formulario.controls.email.invalid"
+        />
+        @if (formulario.controls.email.touched && formulario.controls.email.invalid) {
+          <p class="error-campo">Escribe un email válido.</p>
+        }
+      </div>
+
+      <div>
+        <label class="etiqueta" for="password">Contraseña</label>
+        <input
+          id="password"
+          type="password"
+          class="campo"
+          formControlName="password"
+          autocomplete="current-password"
+          [class.campo-invalido]="
+            formulario.controls.password.touched && formulario.controls.password.invalid
+          "
+        />
+        @if (formulario.controls.password.touched && formulario.controls.password.invalid) {
+          <p class="error-campo">Escribe tu contraseña.</p>
+        }
+      </div>
+
+      <button type="submit" class="boton-primario w-full" [disabled]="enviando()">
+        {{ enviando() ? 'Entrando…' : 'Iniciar sesión' }}
+      </button>
+    </form>
+
+    <p class="mt-6 text-center text-sm text-slate-600">
+      ¿No tienes cuenta? <a routerLink="/registro" class="enlace">Crear una</a>
+    </p>
+  </div>
+</div>

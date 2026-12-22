@@ -1,3 +1,59 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
+
+/*
+ * Clases reutilizables construidas con utilidades de Tailwind.
+ * Así las plantillas no repiten la misma lista larga de clases en cada botón.
+ * En Tailwind 4 se declaran con @utility y se pueden combinar entre sí con @apply.
+ */
+
+@utility tarjeta {
+  @apply rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200;
+}
+
+@utility etiqueta {
+  @apply mb-1 block text-sm font-medium text-slate-700;
+}
+
+@utility campo {
+  @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none disabled:bg-slate-100;
+}
+
+@utility campo-invalido {
+  @apply border-rose-400 focus:border-rose-500 focus:ring-rose-200;
+}
+
+@utility error-campo {
+  @apply mt-1 text-sm text-rose-600;
+}
+
+@utility boton {
+  @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition focus:ring-2 focus:ring-offset-1 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@utility boton-primario {
+  @apply boton bg-indigo-600 text-white hover:bg-indigo-700 focus:ring-indigo-400;
+}
+
+@utility boton-secundario {
+  @apply boton bg-white text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50 focus:ring-slate-400;
+}
+
+@utility boton-peligro {
+  @apply boton bg-rose-600 text-white hover:bg-rose-700 focus:ring-rose-400;
+}
+
+@utility alerta-error {
+  @apply rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700 ring-1 ring-rose-200;
+}
+
+@utility alerta-info {
+  @apply rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800 ring-1 ring-amber-200;
+}
+
+@utility alerta-exito {
+  @apply rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800 ring-1 ring-emerald-200;
+}
+
+@utility enlace {
+  @apply font-semibold text-indigo-600 hover:text-indigo-700 hover:underline;
+}

@@ -1,12 +1,14 @@
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
+/** Componente raíz: solo muestra la página de la ruta actual. */
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.css',
-  templateUrl: './app.html',
+  imports: [RouterOutlet],
+  template: `
+    <main class="min-h-screen bg-slate-100 text-slate-800">
+      <router-outlet />
+    </main>
+  `,
 })
-export class App {
-  protected readonly title = signal('api-tareas-web');
-}
+export class App {}
